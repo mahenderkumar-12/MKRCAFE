@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MKR CAFE - Digital Menu</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4757; /* Food Red/Orange */
+            --bg-dark: #1e1e2e;
+            --card-bg: #2d2d44;
+            --text-light: #ffffff;
+            --text-gray: #a4b0be;
+            --success: #2ed573;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            padding-bottom: 80px; /* Space for bottom cart */
+        }
+
+        /* Header Section */
+        .header {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px;
+            border-radius: 0 0 25px 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .cafe-name {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: linear-gradient(45deg, #ff4757, #ff6b81);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cafe-status {
+            font-size: 14px;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Category Filter (Scrollable) */
+        .categories {
+            display: flex;
+            overflow-x: auto;
+            padding: 20px;
+            gap: 12px;
+            scrollbar-width: none; /* Hide scrollbar Firefox */
+        }
+        .categories::-webkit-scrollbar { display: none; } /* Hide scrollbar Chrome */
+
+        .cat-btn {
+            background: var(--card-bg);
+            color: var(--text-light);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            white-space: nowrap;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .cat-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Menu Items Grid */
+        .menu-container {
+            padding: 0 15px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin: 10px 5px 15px;
+            color: var(--text-gray);
+            border-left: 3px solid var(--primary);
+            padding-left: 10px;
+        }
+
+        .item-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .item-desc {
+            font-size: 12px;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .item-price {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        /* Add Button & Counter */
+        .add-btn-container {
+            width: 90px;
+            height: 35px;
+            position: relative;
+        }
+
+        .add-btn {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-control {
+            display: none; /* Hidden by default */
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            border-radius: 8px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5px;
+        }
+        
+        .qty-control.active {
+            display: flex;
+        }
+
+        .qty-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            width: 25px;
+            cursor: pointer;
+        }
+
+        .qty-text {
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Floating Bottom Cart */
+        .bottom-cart {
+            position: fixed;
+            bottom: 20px;
+            left: 5%;
+            width: 90%;
+            background: var(--primary);
+            padding: 15px 20px;
+            border-radius: 15px;
+            display: none; /* Hidden if empty */
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 20px rgba(255, 71, 87, 0.4);
+            z-index: 1000;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100px); }
+            to { transform: translateY(0); }
+        }
+
+        .cart-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-count {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .cart-total {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .view-order-btn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="cafe-name">MKR CAFE</div>
+        <div class="cafe-status"><i class="fas fa-circle" style="font-size: 10px;"></i> Open Now • 11 AM - 11 PM</div>
+    </div>
+
+    <!-- Categories -->
+    <div class="categories">
+        <button class="cat-btn active" onclick="filterMenu('all')">All</button>
+        <button class="cat-btn" onclick="filterMenu('momos')">Momos 🔥</button>
+        <button class="cat-btn" onclick="filterMenu('burgers')">Burgers 🍔</button>
+        <button class="cat-btn" onclick="filterMenu('maggi')">Maggi 🍜</button>
+        <button class="cat-btn" onclick="filterMenu('drinks')">Drinks 🥤</button>
+    </div>
+
+    <!-- Menu Items -->
+    <div class="menu-container" id="menu-container">
+        <!-- Items will be injected here by JS -->
+    </div>
+
+    <!-- Floating Cart -->
+    <div class="bottom-cart" id="floating-cart" onclick="sendOrder()">
+        <div class="cart-info">
+            <span class="cart-count" id="total-items">0 ITEMS</span>
+            <span class="cart-total" id="total-price">₹0</span>
+        </div>
+        <button class="view-order-btn">
+            Order on WhatsApp <i class="fab fa-whatsapp"></i>
+        </button>
+    </div>
+
+    <script>
+        // CONFIGURATION: Change this number to your client's number
+        const CAFE_PHONE_NUMBER = "9199999999999"; 
+
+        // MENU DATA (You can edit this list easily)
+        const menuItems = [
+            { id: 1, name: "Veg Steam Momos", price: 60, desc: "Served with spicy red chutney", category: "momos" },
+            { id: 2, name: "Chicken Fried Momos", price: 120, desc: "Crispy fried with mayo dip", category: "momos" },
+            { id: 3, name: "Kurkure Paneer Momos", price: 140, desc: "Crunchy coating, soft filling", category: "momos" },
+            { id: 4, name: "Aloo Tikki Burger", price: 50, desc: "Classic desi burger with cheese", category: "burgers" },
+            { id: 5, name: "Maharaja Mac", price: 110, desc: "Double patty, extra cheese", category: "burgers" },
+            { id: 6, name: "Masala Maggi", price: 40, desc: "Spicy street style", category: "maggi" },
+            { id: 7, name: "Cheese Butter Maggi", price: 70, desc: "Loaded with Amul butter", category: "maggi" },
+            { id: 8, name: "Cold Coffee", price: 80, desc: "Thick chocolate shake", category: "drinks" },
+            { id: 9, name: "Virgin Mojito", price: 90, desc: "Refreshing mint & lemon", category: "drinks" },
+            { id: 10, name: "Masala Chai", price: 20, desc: "Kulhad wali chai", category: "drinks" }
+        ];
+
+        let cart = {}; // Stores items like { 1: 2, 3: 1 } (id: quantity)
+
+        // Function to render menu
+        function renderMenu(filter = 'all') {
+            const container = document.getElementById('menu-container');
+            container.innerHTML = '';
+            
+            // Group by category if needed, or just list
+            const itemsToShow = filter === 'all' ? menuItems : menuItems.filter(i => i.category === filter);
+
+            if(itemsToShow.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:20px; color:gray;">No items found</div>';
+                return;
+            }
+
+            // Create Section Title
+            const title = document.createElement('div');
+            title.className = 'section-title';
+            title.innerText = filter === 'all' ? 'Recommended for You' : filter.toUpperCase();
+            container.appendChild(title);
+
+            itemsToShow.forEach(item => {
+                const qty = cart[item.id] || 0;
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-desc">${item.desc}</div>
+                        <div class="item-price">₹${item.price}</div>
+                    </div>
+                    <div class="add-btn-container">
+                        ${qty === 0 ? 
+                            `<button class="add-btn" onclick="updateQty(${item.id}, 1)">ADD</button>` :
+                            `<div class="qty-control active">
+                                <button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>
+                                <span class="qty-text">${qty}</span>
+                                <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+                            </div>`
+                        }
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Function to update quantity
+        function updateQty(id, change) {
+            if (!cart[id]) cart[id] = 0;
+            cart[id] += change;
+            if (cart[id] <= 0) delete cart[id];
+            
+            updateCartUI();
+            
+            // Re-render only to update buttons (simple approach)
+            const activeBtn = document.querySelector('.cat-btn.active');
+            // Logic to find current active category for re-render
+            let filterKey = 'all';
+            if (activeBtn) {
+               const btnText = activeBtn.innerText;
+               if (btnText.includes('Momos')) filterKey = 'momos';
+               else if (btnText.includes('Burgers')) filterKey = 'burgers';
+               else if (btnText.includes('Maggi')) filterKey = 'maggi';
+               else if (btnText.includes('Drinks')) filterKey = 'drinks';
+            }
+            renderMenu(filterKey);
+        }
+
+        // Update Cart UI
+        function updateCartUI() {
+            let totalCount = 0;
+            let totalPrice = 0;
+
+            for (const [id, qty] of Object.entries(cart)) {
+                const item = menuItems.find(i => i.id == id);
+                if (item) {
+                    totalCount += qty;
+                    totalPrice += (item.price * qty);
+                }
+            }
+
+            const cartEl = document.getElementById('floating-cart');
+            if (totalCount > 0) {
+                cartEl.style.display = 'flex';
+                document.getElementById('total-items').innerText = `${totalCount} ITEMS`;
+                document.getElementById('total-price').innerText = `₹${totalPrice}`;
+            } else {
+                cartEl.style.display = 'none';
+            }
+        }
+
+        // Filter Function
+        function filterMenu(category) {
+            // Update buttons
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderMenu(category);
+        }
+
+        // Send Order to WhatsApp
+        function sendOrder() {
+            let message = "Hello MKR CAFE, I want to place an order:%0A%0A"; // Customized greeting
+            let total = 0;
+
+            for (const [id, qty] of Object.entries(cart)) {
+                const item = menuItems.find(i => i.id == id);
+                if (item) {
+                    const itemTotal = item.price * qty;
+                    total += itemTotal;
+                    message += `▪ ${qty} x ${item.name} (₹${itemTotal})%0A`;
+                }
+            }
+
+            message += `%0A*Total Bill: ₹${total}*`;
+            message += "%0A%0APlease confirm my order.";
+
+            const url = `https://wa.me/${CAFE_PHONE_NUMBER}?text=${message}`;
+            window.open(url, '_blank');
+        }
+
+        // Initial Render
+        renderMenu();
+    </script>
+</body>
+</html>
